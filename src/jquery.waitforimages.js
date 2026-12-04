@@ -134,7 +134,7 @@
                         }
 
                         // Get all url() of this element.
-                        while (match = matchUrl.exec(propertyValue)) {
+                        while ((match = matchUrl.exec(propertyValue))) {
                             allImgs.push({
                                 src: match[2],
                                 element: element[0]
@@ -144,7 +144,6 @@
 
                     $.each(hasImageAttributes, function (i, attribute) {
                         var attributeValue = element.attr(attribute);
-                        var attributeValues;
 
                         // If it doesn't contain this property, skip.
                         if (!attributeValue) {
