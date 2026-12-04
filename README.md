@@ -15,6 +15,8 @@ Licensed under the [MIT licenses](https://raw.github.com/alexanderdickson/waitFo
 
 Provides useful callbacks once descendant images have loaded.
 
+It works with or without jQuery: there is a [jQuery plugin](#usage), and a [standalone function](#without-jquery) that returns a native `Promise`.
+
 waitForImages also supports both images referenced in CSS, such as the `background-image` property, and images referenced in element attributes such as `srcset`. Images referenced in attributes can also be a comma-separated list of images.
 
 It can be useful when WebKit incorrectly reports element dimensions/offsets on document ready, because it has not calculated their descendant `img` dimensions yet.
@@ -44,7 +46,9 @@ bower install waitForImages
 npm install jquery.waitforimages
 ```
 
-Of course, these need to be loaded after `jQuery` is made available. The current version should be supported by at least jQuery 1.8, or perhaps earlier, and is tested against jQuery 3 and jQuery 4. If you find incompatibility issues, please check out a previous tagged version.
+From the next release, `dist/` will also contain `waitforimages.js` and `waitforimages.min.js`, which don't need jQuery. See [Without jQuery](#without-jquery).
+
+Of course, the jQuery plugin needs to be loaded after `jQuery` is made available. The current version should be supported by at least jQuery 1.8, or perhaps earlier, and is tested against jQuery 3 and jQuery 4. If you find incompatibility issues, please check out a previous tagged version.
 
 ## Usage
 
@@ -132,6 +136,51 @@ waitForImages also exposes two custom selectors, `img:has-src` and `img:uncached
 $('img').not(':has-src').remove();
 $('img:uncached').attr('title', 'Loading Image');
 ```
+
+## Without jQuery
+
+The plugin is a thin adapter over a standalone function, `waitForImages()`, which has no dependencies. It needs a browser with native `Promise` support.
+
+```javascript
+// With a bundler.
+var waitForImages = require('jquery.waitforimages/dist/waitforimages');
+
+// Or load dist/waitforimages.min.js in a `script` element, which defines
+// a global `waitForImages`.
+```
+
+Pass it an element, a collection of elements (such as a `NodeList` or an array) or a selector. It returns a promise that resolves once all descendant images have loaded.
+
+```javascript
+waitForImages('selector').then(function(images) {
+    // All descendant images have loaded.
+});
+```
+
+The promise resolves with an array holding an object for each image, with its `element`, its `src` and whether it loaded (`success`). It resolves even if some images failed to load, so check `success` if that matters to you.
+
+The second argument is an object of options, all optional.
+
+```javascript
+waitForImages(document.querySelector('.gallery'), {
+    // Also wait for images referenced in CSS and in attributes like `srcset`.
+    waitForAll: true,
+    // Called as each image loads or fails. `this` is the element.
+    each: function(loaded, count, success) {
+        // ...
+    },
+    // Called once all images have loaded.
+    finished: function() {
+        // ...
+    },
+    // The CSS properties that may contain image references.
+    hasImageProperties: ['backgroundImage']
+});
+```
+
+To change the CSS properties for every call, assign an array to `waitForImages.hasImageProperties`.
+
+The `img:has-src` and `img:uncached` selectors are only available with the jQuery plugin.
 
 ## Responsible use
 

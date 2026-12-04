@@ -21,7 +21,9 @@ module.exports = [
             sourceType: 'script',
             globals: {
                 ...globals.browser,
+                Promise: 'readonly',
                 jQuery: 'readonly',
+                waitForImages: 'readonly',
                 define: 'readonly',
                 module: 'writable',
                 exports: 'readonly',
