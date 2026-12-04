@@ -44,7 +44,7 @@ bower install waitForImages
 npm install jquery.waitforimages
 ```
 
-Of course, these need to be loaded after `jQuery` is made available. The current version should be supported by at least jQuery 1.8, or perhaps earlier. If you find incompatibility issues, please check out a previous tagged version.
+Of course, these need to be loaded after `jQuery` is made available. The current version should be supported by at least jQuery 1.8, or perhaps earlier, and is tested against jQuery 3 and jQuery 4. If you find incompatibility issues, please check out a previous tagged version.
 
 ## Usage
 

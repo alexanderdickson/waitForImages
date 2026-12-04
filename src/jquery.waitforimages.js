@@ -79,7 +79,7 @@
         } else {
 
             // Handle if using deferred object and only one param was passed in.
-            if (arguments.length === 1 && $.type(arguments[0]) === 'boolean') {
+            if (arguments.length === 1 && typeof arguments[0] === 'boolean') {
                 waitForAll = arguments[0];
             } else {
                 finishedCallback = arguments[0];
@@ -97,7 +97,8 @@
         waitForAll = !! waitForAll;
 
         // Ensure callbacks are functions.
-        if (!$.isFunction(finishedCallback) || !$.isFunction(eachCallback)) {
+        if (typeof finishedCallback !== 'function' ||
+            typeof eachCallback !== 'function') {
             throw new TypeError('An invalid callback was supplied.');
         }
 
