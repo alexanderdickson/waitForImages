@@ -3,11 +3,8 @@ language: node_js
 node_js:
 - node
 - lts/*
-- 8
-- 6
-- 4
+- 18
 install:
-- npm i -g npm@latest
 - npm install
 deploy:
   provider: npm

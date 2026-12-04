@@ -1,4 +1,4 @@
-/*global module:false*/
+/*global module:false, process:false*/
 module.exports = function(grunt) {
 
   // Project configuration.
@@ -18,11 +18,8 @@ module.exports = function(grunt) {
         dest: 'dist/<%= pkg.name %>.js'
       }
     },
-    qunit: {
-      files: ['test/**/*.html']
-    },
     jshint: {
-      files: ['grunt.js', 'src/**/*.js', 'test/**/*.js'],
+      files: ['Gruntfile.js', 'src/**/*.js', 'test/**/*.js'],
       options: {
         curly: true,
         eqeqeq: false,
@@ -39,7 +36,14 @@ module.exports = function(grunt) {
           jQuery: true,
           define: true,
           module: true,
-          require: true
+          require: true,
+          exports: true,
+          jest: true,
+          describe: true,
+          test: true,
+          expect: true,
+          beforeEach: true,
+          afterEach: true
         }
       },
     },
@@ -56,13 +60,24 @@ module.exports = function(grunt) {
 
   grunt.loadNpmTasks('grunt-contrib-uglify');
   grunt.loadNpmTasks('grunt-contrib-jshint');
-  grunt.loadNpmTasks('grunt-contrib-qunit');
   grunt.loadNpmTasks('grunt-contrib-concat');
 
+  // Run the Jest tests.
+  grunt.registerTask('jest', 'Run the Jest tests.', function() {
+    var done = this.async();
+    grunt.util.spawn({
+      cmd: process.execPath,
+      args: [require.resolve('jest/bin/jest')],
+      opts: { stdio: 'inherit' }
+    }, function(error) {
+      done(!error);
+    });
+  });
+
   // Default task.
-  grunt.registerTask('default', ['jshint', 'qunit', 'concat', 'uglify']);
+  grunt.registerTask('default', ['jshint', 'jest', 'concat', 'uglify']);
 
   // Travis CI task.
-  grunt.registerTask('travis', ['jshint', 'qunit']);
+  grunt.registerTask('travis', ['jshint', 'jest']);
 
 };
