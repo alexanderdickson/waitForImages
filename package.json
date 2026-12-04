@@ -18,32 +18,25 @@
   },
   "license": "MIT",
   "scripts": {
-    "test": "grunt travis --verbose"
+    "lint": "eslint .",
+    "test": "npm run lint && jest",
+    "build": "node scripts/build.js",
+    "prepublishOnly": "npm test && npm run build"
   },
   "devDependencies": {
-    "grunt": "^1.0.1",
-    "grunt-cli": "~1.2.0",
-    "grunt-contrib-concat": "~1.0.1",
-    "grunt-contrib-jshint": "~1.1.0",
-    "grunt-contrib-uglify": "~2.1.0",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
     "jquery": "^4.1.0",
-    "jquery-3": "npm:jquery@^3.8.0"
+    "jquery-3": "npm:jquery@^3.8.0",
+    "terser": "^5.51.4"
   },
-  "jest": {
-    "projects": [
-      {
-        "displayName": "jQuery 4",
-        "testEnvironment": "jsdom"
-      },
-      {
-        "displayName": "jQuery 3",
-        "testEnvironment": "jsdom",
-        "moduleNameMapper": {
-          "^jquery$": "jquery-3"
-        }
-      }
-    ]
-  }
+  "files": [
+    "dist",
+    "src",
+    "LICENSE-MIT",
+    "README.md"
+  ]
 }

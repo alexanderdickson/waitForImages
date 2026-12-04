@@ -9,7 +9,7 @@ Licensed under the [MIT licenses](https://raw.github.com/alexanderdickson/waitFo
 [Donate!](http://paypal.me/alexwilliamdickson)
 
 
-[![Build Status](https://secure.travis-ci.org/alexanderdickson/waitForImages.svg)](http://travis-ci.org/alexanderdickson/waitForImages)
+[![CI](https://github.com/alexanderdickson/waitForImages/actions/workflows/ci.yml/badge.svg)](https://github.com/alexanderdickson/waitForImages/actions/workflows/ci.yml)
 
 ## Overview
 

@@ -1,0 +1,23 @@
+name: Release
+
+# Publishes to npm when a version tag (for example 2.5.0) is pushed.
+# Needs an npm automation token saved as the NPM_TOKEN repository secret.
+on:
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+          cache: npm
+      - run: npm ci
+      # `prepublishOnly` lints, tests and builds `dist/` first.
+      - run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
