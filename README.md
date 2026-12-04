@@ -133,6 +133,14 @@ $('img').not(':has-src').remove();
 $('img:uncached').attr('title', 'Loading Image');
 ```
 
+## Responsible use
+
+waitForImages is a small, general-purpose utility. Please don't use it on sites or in products that facilitate illegal trade, fraud, exploitation, or other harm to people.
+
+To be clear about what this is: the plugin is released under the [MIT license](LICENSE-MIT), which places no restriction on who may use it or for what, and this section doesn't change that. It is a statement of what the author does and doesn't endorse. Use of the plugin on a site does not imply any involvement with, or approval of, that site. The project runs no hosted services; any copy you find in the wild is one that somebody downloaded and served themselves.
+
+If you find waitForImages being used somewhere harmful, you can report it by [opening an issue](https://github.com/alexanderdickson/waitForImages/issues). Please don't post links to illegal content in public issues; describe what you found and a way to contact you instead.
+
 ## Feedback
 
 Please use the [Issues](https://github.com/alexanderdickson/waitForImages/issues) for any bugs, feature requests, etc.
