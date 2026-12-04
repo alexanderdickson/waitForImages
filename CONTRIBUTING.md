@@ -31,6 +31,15 @@ Assuming that you don't see any red, you're ready to go. Just be sure to run `np
 1. Run `npm run build` and commit the regenerated `dist/`.
 1. Tag the commit with the version number and push the tag. The Release workflow then publishes to npm.
 
+### Publishing versions that are missing from npm
+Some tagged releases were never published to npm. `scripts/publish-missing-versions.js` finds them by comparing the git tags with the registry, and publishes each one under the `legacy` dist-tag, so `latest` doesn't move.
+
+1. Make sure you have all the tags: `git fetch --tags`.
+1. Run `npm run publish-missing` for a dry run. It prints what each package would contain and publishes nothing.
+1. Log in with `npm login`, then run `npm run publish-missing -- --publish`.
+
+To limit it to certain versions, name them: `npm run publish-missing -- 2.3.0 2.1.0`.
+
 ## Submitting pull requests
 
 1. Create a new branch, please don't work in your `master` branch directly.

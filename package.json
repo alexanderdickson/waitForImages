@@ -21,7 +21,8 @@
     "lint": "eslint .",
     "test": "npm run lint && jest",
     "build": "node scripts/build.js",
-    "prepublishOnly": "npm test && npm run build"
+    "prepublishOnly": "npm test && npm run build",
+    "publish-missing": "node scripts/publish-missing-versions.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
