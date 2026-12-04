@@ -1,33 +1,20 @@
 ;(function (factory) {
     if (typeof define === 'function' && define.amd) {
         // AMD. Register as an anonymous module.
-        define(['jquery'], factory);
+        define(['jquery', './waitforimages'], factory);
     } else if (typeof exports === 'object') {
         // CommonJS / nodejs module
-        module.exports = factory(require('jquery'));
+        module.exports = factory(require('jquery'), require('./waitforimages'));
     } else {
         // Browser globals
-        factory(jQuery);
+        factory(jQuery, waitForImages);
     }
-}(function ($) {
-    // Namespace all events.
-    var eventNamespace = 'waitForImages';
-
-    // Is srcset supported by this browser?
-    var hasSrcset = (function(img) {
-        return img.srcset && img.sizes;
-    })(new Image());
-
-    // CSS properties which contain references to images.
+}(function ($, waitForImages) {
+    // CSS properties and element attributes which contain references to
+    // images. These can be reassigned to change what is looked at.
     $.waitForImages = {
-        hasImageProperties: [
-            'backgroundImage',
-            'listStyleImage',
-            'borderImage',
-            'borderCornerImage',
-            'cursor'
-        ],
-        hasImageAttributes: ['srcset']
+        hasImageProperties: waitForImages.hasImageProperties.slice(),
+        hasImageAttributes: waitForImages.hasImageAttributes.slice()
     };
 
     // Custom selector to find all `img` elements with a valid `src` attribute.
@@ -51,19 +38,8 @@
 
     $.fn.waitForImages = function () {
 
-        var allImgsLength = 0;
-        var allImgsLoaded = 0;
         var deferred = $.Deferred();
         var originalCollection = this;
-        var allImgs = [];
-
-        // CSS properties which may contain an image.
-        var hasImgProperties = $.waitForImages.hasImageProperties || [];
-        // Element attributes which may contain an image.
-        var hasImageAttributes = $.waitForImages.hasImageAttributes || [];
-        // To match `url()` references.
-        // Spec: http://www.w3.org/TR/CSS2/syndata.html#value-def-uri
-        var matchUrl = /url\(\s*(['"]?)(.*?)\1\s*\)/g;
 
         var finishedCallback;
         var eachCallback;
@@ -93,131 +69,29 @@
         finishedCallback = finishedCallback || $.noop;
         eachCallback = eachCallback || $.noop;
 
-        // Convert waitForAll to Boolean.
-        waitForAll = !! waitForAll;
-
         // Ensure callbacks are functions.
         if (typeof finishedCallback !== 'function' ||
             typeof eachCallback !== 'function') {
             throw new TypeError('An invalid callback was supplied.');
         }
 
-        this.each(function () {
-            // Build a list of all imgs, dependent on what images will
-            // be considered.
-            var obj = $(this);
+        waitForImages(this.get(), {
+            waitForAll: waitForAll,
+            hasImageProperties: $.waitForImages.hasImageProperties || [],
+            hasImageAttributes: $.waitForImages.hasImageAttributes || [],
+            each: function () {
+                eachCallback.apply(this, arguments);
+                deferred.notifyWith(this, arguments);
+            },
+            finished: function (count) {
+                // With no images to wait for, the callbacks have always
+                // received the whole collection rather than its first element.
+                var context = count === 0 ?
+                    originalCollection : originalCollection[0];
 
-            if (waitForAll) {
-
-                // Get all elements (including the original), as any one of
-                // them could have a background image.
-                obj.find('*').addBack().each(function () {
-                    var element = $(this);
-
-                    // If an `img` element, add it. But keep iterating in
-                    // case it has a background image too.
-                    if (element.is('img:has-src') &&
-                        !element.is('[srcset]')) {
-                        allImgs.push({
-                            src: element.attr('src'),
-                            element: element[0]
-                        });
-                    }
-
-                    $.each(hasImgProperties, function (i, property) {
-                        var propertyValue = element.css(property);
-                        var match;
-
-                        // If it doesn't contain this property, skip.
-                        if (!propertyValue) {
-                            return true;
-                        }
-
-                        // Get all url() of this element.
-                        while ((match = matchUrl.exec(propertyValue))) {
-                            allImgs.push({
-                                src: match[2],
-                                element: element[0]
-                            });
-                        }
-                    });
-
-                    $.each(hasImageAttributes, function (i, attribute) {
-                        var attributeValue = element.attr(attribute);
-
-                        // If it doesn't contain this property, skip.
-                        if (!attributeValue) {
-                            return true;
-                        }
-
-                        allImgs.push({
-                            src: element.attr('src'),
-                            srcset: element.attr('srcset'),
-                            element: element[0]
-                        });
-                    });
-                });
-            } else {
-                // For images only, the task is simpler.
-                obj.find('img:has-src')
-                    .each(function () {
-                    allImgs.push({
-                        src: this.src,
-                        element: this
-                    });
-                });
+                finishedCallback.call(context);
+                deferred.resolveWith(context);
             }
-        });
-
-        allImgsLength = allImgs.length;
-        allImgsLoaded = 0;
-
-        // If no images found, don't bother.
-        if (allImgsLength === 0) {
-            finishedCallback.call(originalCollection);
-            deferred.resolveWith(originalCollection);
-        }
-
-        // Now that we've found all imgs in all elements in this,
-        // load them and attach callbacks.
-        $.each(allImgs, function (i, img) {
-
-            var image = new Image();
-            var events =
-              'load.' + eventNamespace + ' error.' + eventNamespace;
-
-            // Handle the image loading and error with the same callback.
-            $(image).one(events, function me (event) {
-                // If an error occurred with loading the image, set the
-                // third argument accordingly.
-                var eachArguments = [
-                    allImgsLoaded,
-                    allImgsLength,
-                    event.type == 'load'
-                ];
-                allImgsLoaded++;
-
-                eachCallback.apply(img.element, eachArguments);
-                deferred.notifyWith(img.element, eachArguments);
-
-                // Unbind the event listeners. I use this in addition to
-                // `one` as one of those events won't be called (either
-                // 'load' or 'error' will be called).
-                $(this).off(events, me);
-
-                if (allImgsLoaded == allImgsLength) {
-                    finishedCallback.call(originalCollection[0]);
-                    deferred.resolveWith(originalCollection[0]);
-                    return false;
-                }
-
-            });
-
-            if (hasSrcset && img.srcset) {
-                image.srcset = img.srcset;
-                image.sizes = img.sizes;
-            }
-            image.src = img.src;
         });
 
         return deferred.promise();

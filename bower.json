@@ -6,7 +6,7 @@
     "Alex Dickson <alex@alexanderdickson.com>"
   ],
   "description": "Provides callbacks for image loading events",
-  "main": "src/jquery.waitforimages.js",
+  "main": "dist/jquery.waitforimages.js",
   "moduleType": [
     "globals"
   ],
